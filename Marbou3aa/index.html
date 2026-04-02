@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AL-MARBOU3AA | SYSTEM OVERRIDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030a05;
+            --card-bg: rgba(0, 20, 10, 0.75);
+            --primary-green: #00ff66;
+            --text-main: #ffffff;
+            --glitch-red: #ff003c;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            color: var(--primary-green);
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center; align-items: center;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* Matrix Background */
+        canvas {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -2; opacity: 0.4;
+        }
+
+        .scanlines {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            z-index: -1; pointer-events: none;
+        }
+
+        .container {
+            width: 90%; max-width: 900px;
+            padding: 20px; z-index: 1; position: relative;
+        }
+
+        /* Boot Screen */
+        #boot-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 100;
+            padding: 20px; box-sizing: border-box;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.2rem; display: flex; flex-direction: column;
+            justify-content: flex-start; align-items: flex-start;
+        }
+        .boot-line { margin: 5px 0; text-align: left; direction: ltr; width: 100%; }
+
+        /* AI Chat Terminal */
+        #ai-terminal {
+            background: rgba(0, 0, 0, 0.8); border: 1px solid var(--primary-green);
+            padding: 20px; margin-bottom: 20px; font-family: 'Share Tech Mono', monospace;
+            border-radius: 5px; box-shadow: 0 0 15px rgba(0,255,102,0.2);
+            display: none; direction: ltr; text-align: left;
+        }
+        .ai-msg { margin-bottom: 10px; color: var(--text-main); }
+        .ai-prefix { color: var(--primary-green); font-weight: bold; }
+        
+        .input-group { position: relative; margin-top: 15px; direction: rtl; }
+        input {
+            width: 100%; background: rgba(0, 255, 102, 0.05);
+            border: 1px solid var(--primary-green); padding: 15px;
+            color: var(--primary-green); font-size: 1.2rem;
+            font-family: 'Share Tech Mono', monospace; outline: none; text-align: center;
+        }
+        input:focus { box-shadow: inset 0 0 10px rgba(0, 255, 102, 0.5); }
+        
+        button {
+            background: rgba(0, 20, 10, 0.8); color: var(--primary-green);
+            border: 1px solid var(--primary-green); padding: 15px; width: 100%;
+            font-size: 1.1rem; font-family: 'Share Tech Mono', monospace;
+            cursor: pointer; transition: 0.3s; margin-top: 10px; text-transform: uppercase;
+        }
+        button:hover { background: var(--primary-green); color: #000; box-shadow: 0 0 15px var(--primary-green); transform: translateY(-2px); }
+
+        /* Auth Section */
+        #auth-section { display: none; }
+
+        /* System Screens */
+        .system-screen { display: none; animation: fadeIn 0.5s ease; width: 100%; }
+        
+        .hero { text-align: center; margin-bottom: 40px; }
+        .glitch { font-size: 4rem; margin: 0; font-family: 'Share Tech Mono', monospace; color: var(--text-main); text-shadow: 0 0 10px rgba(255,255,255,0.5); cursor: pointer; user-select: none; }
+        .section-title { font-size: 1.8rem; margin: 30px 0 20px; border-right: 4px solid var(--primary-green); padding-right: 15px; color: var(--primary-green); }
+
+        /* Dashboard Menu */
+        .menu-buttons { display: flex; flex-direction: column; gap: 20px; max-width: 400px; margin: 0 auto; }
+        .back-btn { margin-top: 40px; display: block; margin-left: auto; margin-right: auto; max-width: 300px; border-color: var(--glitch-red); color: var(--glitch-red); }
+        .back-btn:hover { background: var(--glitch-red); color: #fff; box-shadow: 0 0 15px var(--glitch-red); }
+
+        /* Secret Pop-up (Easter Egg) */
+        #secret-pop {
+            position: fixed; top: 20px; right: 20px;
+            background: var(--glitch-red); color: #fff;
+            padding: 15px 25px; font-family: 'Tajawal', sans-serif;
+            font-weight: bold; border-radius: 5px; display: none;
+            z-index: 1000; box-shadow: 0 5px 15px rgba(255, 0, 0, 0.5);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: translateY(-50px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        /* Fugitive Cards (Most Wanted) */
+        .fugitive-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .fugitive-card {
+            background: rgba(20, 0, 0, 0.8); border: 1px solid var(--glitch-red);
+            padding: 15px; text-align: center; transition: 0.3s;
+        }
+        .fugitive-card:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,60,0.4); }
+        .mugshot {
+            width: 150px; height: 150px; background: #222; border: 2px dashed var(--glitch-red);
+            margin: 0 auto 15px; display: flex; justify-content: center; align-items: center;
+            color: #555; overflow: hidden; position: relative;
+        }
+        .mugshot img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.2); }
+        .mugshot::after {
+            content: 'WANTED'; position: absolute; bottom: 5px; left: 0; width: 100%;
+            background: var(--glitch-red); color: #fff; font-weight: bold; font-size: 0.8rem;
+        }
+        .fugitive-info h3 { color: var(--glitch-red); margin: 0 0 5px; font-family: 'Share Tech Mono', monospace; }
+        .fugitive-info p { color: #fff; font-size: 0.9rem; margin: 0; line-height: 1.4; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+    <div class="scanlines"></div>
+
+    <div id="boot-screen"></div>
+
+    <div id="secret-pop">بس احبيبي بطل لعب  😂</div>
+
+    <div class="container">
+        
+        <div id="ai-terminal">
+            <div id="ai-chat-box"></div>
+            <div class="input-group" id="name-input-group" style="display:none;">
+                <input type="text" id="name-input" placeholder="Enter Your Name..." onkeypress="handleNameEnter(event)">
+                <button onclick="checkName()">VERIFY_IDENTITY</button>
+            </div>
+        </div>
+
+        <div id="auth-section">
+            <div class="input-group">
+                <input type="password" id="pass-input" placeholder="ENTER_PASSCODE" onkeypress="handlePassEnter(event)">
+            </div>
+            <button onclick="checkAuth()">RUN_OVERRIDE.exe</button>
+            <p id="error-msg" style="color:var(--glitch-red); display:none; text-align:center;">ACCESS_DENIED // كود غير صحيح</p>
+        </div>
+
+        <div id="dashboard-screen" class="system-screen">
+            <div class="hero">
+                <h1 class="glitch" onclick="triggerEasterEgg()">AL-MARBOU3AA</h1>
+                <p style="color:#fff; font-size: 1.2rem; margin-top: 10px;">> تم اختراق النظام بنجاح. حدد الملف المطلوب عرضُه _</p>
+            </div>
+            <div class="menu-buttons">
+                <button onclick="switchScreen('database-screen')">📂 عرض اهم الاعضاء [ LEAKED_DATABASE ]</button>
+                <button onclick="switchScreen('details-screen')">📍 تفاصيل المهمة [ MISSION_DETAILS ]</button>
+            </div>
+        </div>
+
+        <div id="database-screen" class="system-screen">
+            <h2 class="section-title">LEAKED_DATABASE // اهم الاعضاء</h2>
+            <div class="fugitive-grid">
+                
+                <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/26Mv9LMf/Screenshot-2026-04-02-033720.jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ المني ]</h3>
+                        <p>ده : الحبشي اهم عضو في المربوعه  .</p>
+                    </div>
+                </div>
+
+                <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/mk99v2W5/ʿbnby.jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ عبد النبي ]</h3>
+                        <p>ده : اخويا الكبير العمده عبد النبي .</p>
+                    </div>
+                </div>
+
+                <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/DyVLqsq7/Whats-App-Image-2026-03-27-at-3-31-10-AM-(1).jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ احمد عماد ]</h3>
+                        <p>ده : ارجل من الرجوله وراجل محترم .</p>
+                    </div>
+                </div> 
+
+                <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/5243CLVJ/Whats-App-Image-2026-03-17-at-3-44-25-PM.jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ الفوي  ]</h3>
+                        <p> ده : صاحب العماره ده  .</p>
+                    </div>
+                </div> 
+               <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/nV19Q5cq/Screenshot-2026-04-02-040807.jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ عبد الرؤف  ]</h3>
+                        <p> ده : الزوز يابا   .</p>
+                    </div>
+                </div>
+               <div class="fugitive-card" onmouseenter="playErrorSound()">
+                    <div class="mugshot">
+                        <img src="https://i.postimg.cc/hGKHhfCT/Screenshot-2026-04-02-041457.jpg" alt="No Image">
+                    </div>
+                    <div class="fugitive-info">
+                        <h3>[ انس   ]</h3>
+                        <p> . :باشا  السمسم    .</p>
+                    </div>
+                </div>
+
+
+            </div>
+            <button class="back-btn" onclick="switchScreen('dashboard-screen')">🔙 رجوع للنظام الرئيسي</button>
+        </div>
+
+        <div id="details-screen" class="system-screen">
+            <h2 class="section-title">MISSION_DETAILS // التفاصيل</h2>
+            <div style="background: rgba(0,255,102,0.1); padding: 30px; border: 1px solid var(--primary-green); font-size: 1.2rem; line-height: 1.8;">
+                <p><strong>📍 المكان:</strong> القاعدة السرية (أول الورشة - السطح)</p>
+                <p><strong>⏳ الميعاد:</strong> الخميس - 8:00 مساءً</p>
+                <p><strong>⚠️ تحذير:</strong> اللي هيتأخر هيتحط اسمه في داتا بيز السوابق الأسبوع الجاي.</p>
+            </div>
+            <button class="back-btn" onclick="switchScreen('dashboard-screen')">🔙 رجوع للنظام الرئيسي</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Web Audio API for SFX ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration, vol=0.1) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+       // الأصوات الهادية
+        const playTypingSound = () => playTone(600, 'square', 0.02, 0.005); 
+        const playErrorSound = () => playTone(150, 'sawtooth', 0.3, 0.02);  
+        const playSuccessSound = () => { playTone(800, 'sine', 0.1, 0.03); setTimeout(() => playTone(1200, 'sine', 0.3, 0.03), 150); }; 
+        
+        // --- Matrix Background ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const drops = Array(Math.floor(canvas.width / 14)).fill(1);
+        
+        let matrixColor = '#00ff66';
+
+        setInterval(() => {
+            ctx.fillStyle = 'rgba(3, 10, 5, 0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = matrixColor; ctx.font = '14px monospace';
+            drops.forEach((y, i) => {
+                ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, y * 14);
+                if (y * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }, 33);
+
+        // --- Easter Egg Logic ---
+        let titleClickCount = 0;
+        let eggRevertTimer;
+
+        function triggerEasterEgg() {
+            titleClickCount++;
+            const popUp = document.getElementById('secret-pop');
+
+            if (titleClickCount === 3) {
+                playErrorSound(); 
+                popUp.style.display = 'block';
+                setTimeout(() => { popUp.style.display = 'none'; }, 2500); 
+
+                matrixColor = '#ff003c'; 
+                titleClickCount = 0; 
+
+                clearTimeout(eggRevertTimer);
+                eggRevertTimer = setTimeout(() => {
+                    matrixColor = '#00ff66'; 
+                }, 10000); 
+            }
+        }
+
+        // --- 1. Boot Sequence Logic ---
+        const bootLines = [
+            "[SYSTEM_BOOT] Loading Kernel... [OK]",
+            "[OK] Kernel 5.15.0-76-generic...",
+            "[OK] Mount Filesystems...",
+            "[OK] Bypass Firewall [Level 4/5]...",
+            "[WARNING] Unauthorized Access Detected [Hannoville, Alexandria]...",
+            "Initiating Override Protocol...",
+            "SYSTEM_READY."
+        ];
+
+        let bootIndex = 0;
+        function showBootLine() {
+            if (bootIndex < bootLines.length) {
+                const line = document.createElement('div');
+                line.className = 'boot-line';
+                line.style.color = bootLines[bootIndex].includes('WARNING') ? 'var(--glitch-red)' : 'var(--primary-green)';
+                line.innerText = bootLines[bootIndex];
+                document.getElementById('boot-screen').appendChild(line);
+                playTypingSound();
+                bootIndex++;
+                setTimeout(showBootLine, Math.random() * 300 + 100);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('boot-screen').style.display = 'none';
+                    startAIChat();
+                }, 1000);
+            }
+        }
+
+        document.body.addEventListener('click', initSystem, {once:true});
+        document.body.addEventListener('keydown', initSystem, {once:true});
+        document.getElementById('boot-screen').innerHTML = "<div class='boot-line' style='text-align:center; margin-top:20vh; font-size:2rem; cursor:pointer;'>[ CLICK ANYWHERE TO INITIALIZE SYSTEM ]</div>";
+
+        function initSystem() {
+            document.getElementById('boot-screen').innerHTML = ''; 
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            showBootLine();
+        }
+
+        // --- 2. AI Chat Logic ---
+        const chatBox = document.getElementById('ai-chat-box');
+        
+        function typeText(text, element, callback) {
+            let i = 0;
+            element.innerHTML = '<span class="ai-prefix">AI_ROOT> </span>';
+            function typeChar() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    playTypingSound();
+                    i++;
+                    setTimeout(typeChar, 40);
+                } else if (callback) {
+                    setTimeout(callback, 500);
+                }
+            }
+            typeChar();
+        }
+
+        function startAIChat() {
+            document.getElementById('ai-terminal').style.display = 'block';
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'ai-msg';
+            chatBox.appendChild(msgDiv);
+            typeText("حبيبي يخويا ادخل يابا .....دخل اسمك .", msgDiv, () => {
+                document.getElementById('name-input-group').style.display = 'block';
+                document.getElementById('name-input').focus();
+            });
+        }
+
+        const roasts = {
+            "انس": "احلا سمسم  دخل الباسورد.",
+            "يوسف": "آاااه.. يوسف مين لو الحبشي ملكش دخول للمربوعه؟ .",
+            "الفوي": "احلي فوفه يعم .",
+            "زياد": "الزوز  انت حبيبي ادخل.. دخل الباسورد يلا."
+        };
+
+        function handleNameEnter(e) { if(e.key === 'Enter') checkName(); }
+
+        function checkName() {
+            const name = document.getElementById('name-input').value.trim();
+            if(!name) return;
+            
+            document.getElementById('name-input-group').style.display = 'none';
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'ai-msg';
+            msgDiv.style.color = '#fff';
+            chatBox.appendChild(msgDiv);
+
+            playTypingSound();
+            msgDiv.innerHTML = '<span class="ai-prefix">AI_ROOT> </span>Analyzing Database...';
+            
+            setTimeout(() => {
+                let response = roasts[name] || roasts[name.toLowerCase()] || `همممم.. مش لاقيلك سوابق يا ${name}.. شكلك ضيف شرف في الشلة. عموماً اتفضل دخل الباسورد.`;
+                
+                const finalMsg = document.createElement('div');
+                finalMsg.className = 'ai-msg';
+                chatBox.appendChild(finalMsg);
+                typeText(response, finalMsg, () => {
+                    document.getElementById('auth-section').style.display = 'block';
+                    document.getElementById('pass-input').focus();
+                });
+            }, 1500);
+        }
+
+        // --- 3. Authentication Logic ---
+        function handlePassEnter(e) { if(e.key === 'Enter') checkAuth(); }
+
+        function checkAuth() {
+            const pass = document.getElementById('pass-input').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if(pass === "الحبشي") {
+                playSuccessSound();
+                document.getElementById('ai-terminal').style.display = 'none';
+                document.getElementById('auth-section').style.display = 'none';
+                // بعد النجاح بنفتح لوحة التحكم الرئيسية
+                switchScreen('dashboard-screen');
+            } else {
+                playErrorSound();
+                errorMsg.style.display = 'block';
+                document.getElementById('pass-input').value = '';
+                document.getElementById('auth-section').style.animation = 'shake 0.5s';
+                setTimeout(() => { 
+                    errorMsg.style.display = 'none'; 
+                    document.getElementById('auth-section').style.animation = '';
+                }, 2000);
+            }
+        }
+
+        // --- 4. Screen Switching System (نظام التنقل بين الشاشات) ---
+        function switchScreen(screenId) {
+            playTypingSound(); // صوت كليك خفيف لما تختار
+            
+            // قفل كل الشاشات
+            const screens = document.querySelectorAll('.system-screen');
+            screens.forEach(screen => screen.style.display = 'none');
+            
+            // فتح الشاشة المطلوبة بس
+            document.getElementById(screenId).style.display = 'block';
+            window.scrollTo(0, 0); // رفع الشاشة لفوق لو اليوزر كان نازل تحت
+        }
+    </script>
+</body>
+</html>
